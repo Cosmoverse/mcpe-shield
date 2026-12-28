@@ -2,7 +2,7 @@
 import { Clipboard, Eye, RefreshCw, Server } from '@lucide/astro';
 import '../styles/global.css';
 
-const placeholders = ['edition', 'motd', 'protocol', 'version', 'players', 'maxPlayers', 'serverId', 'subMotd', 'gamemode', 'gamemodeId', 'portIpv4', 'portIpv6'];
+const placeholders = ['dataVersion', 'name', 'protocol', 'version', 'level', 'players', 'maxPlayers', 'gameType', 'editor', 'hardcore', 'onlineAuth', 'selfSignedAuth', 'nonce', 'transportLayer', 'connection'];
 ---
 
 <html lang="en" data-theme="light">
@@ -43,13 +43,13 @@ const placeholders = ['edition', 'motd', 'protocol', 'version', 'players', 'maxP
           <div class="card border border-base-300 bg-base-100 shadow-sm">
             <div class="card-body grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
               <label class="form-control gap-1.5">
-                <span class="label p-0 text-sm font-extrabold"><Server size={15} /> Server host</span>
+                <span class="label p-0 text-sm font-extrabold"><Server size={15} /> NetherNet server host</span>
                 <input class="input input-bordered w-full" name="host" value="cannon.cosmicpe.me" placeholder="play.example.net" autocomplete="off" />
               </label>
 
               <label class="form-control gap-1.5">
-                <span class="label p-0 text-sm font-extrabold">Port</span>
-                <input class="input input-bordered w-full" name="port" value="19132" inputmode="numeric" placeholder="19132" />
+                <span class="label p-0 text-sm font-extrabold">HTTPS port</span>
+                <input class="input input-bordered w-full" name="port" value="443" inputmode="numeric" placeholder="443" />
               </label>
 
               <label class="form-control gap-1.5">
@@ -73,7 +73,7 @@ const placeholders = ['edition', 'motd', 'protocol', 'version', 'players', 'maxP
 
               <label class="form-control gap-1.5">
                 <span class="label p-0 text-sm font-extrabold">Label</span>
-                <input class="input input-bordered w-full" name="label" value="'motd'" autocomplete="off" />
+                <input class="input input-bordered w-full" name="label" value="'name'" autocomplete="off" />
               </label>
 
               <label class="form-control gap-1.5">
@@ -191,19 +191,19 @@ const placeholders = ['edition', 'motd', 'protocol', 'version', 'players', 'maxP
       const shieldsBase = 'https://img.shields.io/endpoint?url=';
 
       function cleanSegment(value: string) {
-        return value.trim().replaceAll('-', ' ');
+        return value.trim();
       }
 
       function encodeEndpointSegment(value: string) {
-        return encodeURIComponent(cleanSegment(value));
+        return encodeURIComponent(cleanSegment(value)).replaceAll('-', '%2D');
       }
 
       function getBadgeUrls() {
         const data = new FormData(form);
         const host = cleanSegment(String(data.get('host') || 'play.example.net')) || 'play.example.net';
-        const port = cleanSegment(String(data.get('port') || '19132')) || '19132';
+        const port = cleanSegment(String(data.get('port') || '443')) || '443';
         const colour = cleanSegment(String(data.get('hex') || data.get('colour') || ''));
-        const target = `${host}:${port}`;
+        const target = port === '443' ? host : `${host}:${port}`;
         const parts = [
           encodeEndpointSegment(target),
           encodeEndpointSegment(colour),
@@ -217,7 +217,7 @@ const placeholders = ['edition', 'motd', 'protocol', 'version', 'players', 'maxP
         }
         const rawUrl = `${endpointBase}/${parts.join('-')}`;
         const shieldsUrl = `${shieldsBase}${encodeURIComponent(rawUrl)}`;
-        const pingUrl = `${endpointBase}/ping/${encodeURIComponent(target)}`;
+        const pingUrl = `/ping/${encodeURIComponent(target)}`;
         return { rawUrl, shieldsUrl, pingUrl };
       }
 

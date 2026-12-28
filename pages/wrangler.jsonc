@@ -1,8 +1,5 @@
 {
-  "name": "mcpe-shield-ui",
-  "compatibility_date": "2026-08-28",
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+	"name": "mcpe-shield-ui",
+	"compatibility_date": "2026-08-28",
+	"pages_build_output_dir": "./dist"
 }

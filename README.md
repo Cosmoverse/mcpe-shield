@@ -12,21 +12,21 @@
 
 ## Usage
 
-Point Shields.io at `badge.cosmicpe.dev`, tell it which Bedrock server to ping, and boom: tidy little status badge for your README, website, or server list.
+Point Shields.io at `badge.cosmicpe.dev`, tell it which NetherNet server to query over HTTPS, and boom: tidy little status badge for your README, website, or server list.
 
 ```md
-![Server status](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/<host>:<port=19132>)
+![Server status](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/<host>[:<https-port>])
 ```
 
 Example:
 
 ```md
-![Hub](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/play.cosmicpe.me:19132)
+![Cannon](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me)
 ```
-![Hub](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/play.cosmicpe.me:19132)
+![Cannon](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me)
 
 
-That gives you a badge with the server MOTD and the Minecraft version. An intuitive badge builder is available at https://mcpe-shield-ui.cosmicpe.dev.
+That gives you a badge with the server name and the Minecraft version. An intuitive badge builder is available at https://mcpe-shield-ui.cosmicpe.dev.
 
 ## Custom badges
 
@@ -38,9 +38,9 @@ https://badge.cosmicpe.dev/<target>-<colour>-<label>-<message>-<offline-label>-<
 
 | Bit | What it does | Default |
 | --- | --- | --- |
-| `<target>` | Server address, like `play.example.net:19132` | Required |
+| `<target>` | NetherNet HTTPS host, like `play.example.net` (optional port, default 443) | Required |
 | `<colour>` | Shields.io colour, like `blue`, `green`, `yellow`, or `ff69b4` | `brightgreen` |
-| `<label>` | Left side of the badge | Server MOTD |
+| `<label>` | Left side of the badge | Server name |
 | `<message>` | Right side of the badge | `v<version>` |
 | `<offline-label>` | Left side when the server cannot be reached | Target address |
 | `<offline-message>` | Right side when the server cannot be reached | `offline` |
@@ -48,62 +48,67 @@ https://badge.cosmicpe.dev/<target>-<colour>-<label>-<message>-<offline-label>-<
 Leave a bit empty if you want the default. For example, this keeps the default colour but changes the label:
 
 ```md
-![Demo server](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me:19132--Demo%2520server)
+![Demo server](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me--Demo%2520server)
 ```
-![Demo server](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me:19132--Demo%2520server)
+![Demo server](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me--Demo%2520server)
 
-Mind the hyphens: the endpoint uses `-` to split the path, so keep hyphens out of the custom bits.
+The endpoint uses `-` to separate fields. Encode literal hyphens as `%2D` in the endpoint URL (the builder does this for you).
 
 ## Placeholders
 
 You can drop live server values into the label or message by wrapping a field name in single quotes:
 
 ```md
-![Players](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me:19132-blue-Cannon%2520Planet-'players'%252F'maxPlayers'%2520players)
+![Players](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me-blue-Cannon%2520Planet-'players'%252F'maxPlayers'%2520players)
 ```
-![Players](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me:19132-blue-Cannon%2520Planet-'players'%252F'maxPlayers'%2520players)
+![Players](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me-blue-Cannon%2520Planet-'players'%252F'maxPlayers'%2520players)
 
 Available fields:
 
 | Placeholder | Meaning |
 | --- | --- |
-| `'edition'` | Bedrock edition string |
-| `'motd'` | Main MOTD, with Minecraft colour codes stripped |
+| `'dataVersion'` | NetherNet data version |
+| `'name'` | Server name, with Minecraft colour codes stripped |
 | `'protocol'` | Protocol number |
 | `'version'` | Minecraft version |
+| `'level'` | Level name |
 | `'players'` | Current player count |
 | `'maxPlayers'` | Max player count |
-| `'serverId'` | Server ID |
-| `'subMotd'` | Sub-MOTD, also cleaned up |
-| `'gamemode'` | Gamemode name |
-| `'gamemodeId'` | Gamemode ID |
-| `'portIpv4'` | Reported IPv4 port |
-| `'portIpv6'` | Reported IPv6 port |
+| `'gameType'` | Game type |
+| `'editor'` | Editor mode |
+| `'hardcore'` | Hardcore mode |
+| `'onlineAuth'` | Online authentication |
+| `'selfSignedAuth'` | Self-signed authentication |
+| `'nonce'` | Join response nonce |
+| `'transportLayer'` | Transport layer |
+| `'connection'` | Connection type |
+
+The server must expose its NetherNet join information at `https://<host>/v1/join`.
 
 ## Examples
 
 Version and player count:
 
-![](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me:19132--Cannon%2520Planet-v'version'%2520('players'/'maxPlayers'))
+![](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me--Cannon%2520Planet-v'version'%2520('players'%252F'maxPlayers'))
 
 ```md
-![Version and players](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me:19132--Cannon%2520Planet-v'version'%2520('players'/'maxPlayers'))
+![Version and players](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me--Cannon%2520Planet-v'version'%2520('players'%252F'maxPlayers'))
 ```
 
 Blue badge with a custom label:
 
-![](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me:19132-blue-cannon.cosmicpe.me-v'version')
+![](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me-blue-cannon.cosmicpe.me-v'version')
 
 ```md
-![Blue version badge](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me:19132-blue-cannon.cosmicpe.me-v'version')
+![Blue version badge](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me-blue-cannon.cosmicpe.me-v'version')
 ```
 
 Offline fallback:
 
-![](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me:19123----Demo%2520server)
+![](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/offline.invalid----Demo%2520server)
 
 ```md
-![Offline fallback](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/cannon.cosmicpe.me:19123----Demo%2520server)
+![Offline fallback](https://img.shields.io/endpoint?url=https://badge.cosmicpe.dev/offline.invalid----Demo%2520server)
 ```
 
 ## URL encoding
